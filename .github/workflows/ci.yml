@@ -29,19 +29,41 @@ jobs:
       - name: Build, test, and package with Maven
         run: mvn --batch-mode --no-transfer-progress clean verify
 
-      - name: Upload packaged application
-        uses: actions/upload-artifact@v4
-        with:
-          name: task-tracker-jar
-          path: target/cen4802-1.0-SNAPSHOT.jar
-          if-no-files-found: error
-
       - name: Build Docker image
         if: success()
         run: |
           docker build \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "task-tracker:$GITHUB_SHA" .
+
+      - name: Start test container
+        run: docker run -d --name performance-test -p 127.0.0.1:18082:8080 "task-tracker:$GITHUB_SHA"
+
+      - name: Performance test
+        run: python3 scripts/performance_test.py --report tmp/performance.json
+
+      - name: Save container logs
+        if: always()
+        run: |
+          mkdir -p tmp
+          docker logs performance-test > tmp/performance-container.log 2>&1 || true
+          docker rm -f performance-test || true
+
+      - name: Upload performance test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-test-results
+          path: |
+            tmp/performance.json
+            tmp/performance-container.log
+
+      - name: Upload packaged application
+        uses: actions/upload-artifact@v4
+        with:
+          name: task-tracker-jar
+          path: target/cen4802-1.0-SNAPSHOT.jar
+          if-no-files-found: error
 
       - name: Save Docker image
         run: |

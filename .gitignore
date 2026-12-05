@@ -37,3 +37,11 @@ build/
 
 logs/
 tmp/
+__pycache__/
+*.jfr
+
+# Terraform generated files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan

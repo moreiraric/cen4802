@@ -20,6 +20,7 @@ class TaskControllerTest {
 
         assertEquals("index", viewName);
         assertEquals(3, model.getAttribute("taskCount"));
+        assertEquals("2", model.getAttribute("appVersion"));
         assertIterableEquals(
                 List.of("Finish Java assignment", "Study Git and GitHub", "Submit project"),
                 tasks.stream().map(Task::getDescription).toList()

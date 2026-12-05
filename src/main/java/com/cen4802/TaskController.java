@@ -1,6 +1,7 @@
 package com.cen4802;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,9 @@ public class TaskController {
 
     private final List<Task> tasks = new ArrayList<>();
 
+    @Value("${app.version:2}")
+    private String appVersion = "2";
+
     public TaskController() {
         tasks.add(new Task("Finish Java assignment"));
         tasks.add(new Task("Study Git and GitHub"));
@@ -31,6 +35,7 @@ public class TaskController {
 
         model.addAttribute("tasks", tasks);
         model.addAttribute("taskCount", tasks.size());
+        model.addAttribute("appVersion", appVersion);
 
         logger.debug("Returning index view");
         return "index";
